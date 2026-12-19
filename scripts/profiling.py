@@ -1,4 +1,9 @@
 from __future__ import annotations
+# NOTA (David Díaz -> Alejandro Pérez, KAN-21):
+# Base de profiling revisada; calculate_metrics (KAN-15) ya está implementado y
+# verificado con mocks. Queda pendiente correr este benchmark completo apenas
+# Xian integre los planificadores (KAN-10 a KAN-14) para analizar cuellos de
+# botella reales con cProfile y psutil.
 import argparse
 import cProfile
 import io
