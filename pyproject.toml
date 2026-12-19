@@ -1,0 +1,14 @@
+[project]
+name = "simulador-cpu"
+version = "0.1.0"
+description = "Simulador de Algoritmos de Planificación de CPU con Análisis de Rendimiento (UCAB - SO)"
+requires-python = ">=3.10"
+
+[tool.black]
+line-length = 88
+target-version = ["py310", "py311", "py312"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v"

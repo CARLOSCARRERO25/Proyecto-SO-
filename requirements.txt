@@ -1,0 +1,8 @@
+# Dependencias de ejecución (definidas en el Anteproyecto)
+customtkinter>=5.2
+matplotlib>=3.8
+psutil>=5.9
+
+# Dependencias de desarrollo / QA
+pytest>=8.0
+black>=24.0
