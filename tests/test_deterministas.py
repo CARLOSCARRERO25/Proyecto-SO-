@@ -7,7 +7,7 @@ from core.algorithms.sjf import SJFScheduler
 from core.algorithms.srtf import SRTFScheduler
 from core.metrics import calculate_metrics
 from core.process import Process, ProcessState
-from tests.expected_results import CONJUNTOS, ESPERADOS
+from tests.resultados_esperados import CONJUNTOS, ESPERADOS
 def _crear_procesos(tuplas: list[tuple[str, int, int, int]]) -> list[Process]:
     return [Process(pid=p, arrival_time=a, burst_time=b, priority=pr) for p, a, b, pr in tuplas]
 def _construir_planificadores() -> dict[str, object]:

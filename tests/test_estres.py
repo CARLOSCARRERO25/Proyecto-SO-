@@ -69,7 +69,7 @@ class TestEstres(unittest.TestCase):
             RoundRobinScheduler(quantum=3),
             PriorityScheduler(preemptive=False),
             PriorityScheduler(preemptive=True),
-            SRTF(),
+            SRTFScheduler(),
         ]
         for tamano in (50, 100, 200):
             lote = _generar_lote(tamano, semilla=100 + tamano)

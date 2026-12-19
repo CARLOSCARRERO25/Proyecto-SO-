@@ -58,12 +58,14 @@ def ejecutar_perfilado(cantidad: int, top: int) -> None:
         tracemalloc.start()
         t0 = time.perf_counter()
         profiler.enable()
-        resultado = scheduler.run(procesos)
-        metricas = calculate_metrics(resultado)
-        profiler.disable()
-        dt_ms = (time.perf_counter() - t0) * 1000
-        _, pico_bytes = tracemalloc.get_traced_memory()
-        tracemalloc.stop()
+        try:
+            resultado = scheduler.run(procesos)
+            metricas = calculate_metrics(resultado)
+        finally:
+            profiler.disable()
+            dt_ms = (time.perf_counter() - t0) * 1000
+            _, pico_bytes = tracemalloc.get_traced_memory()
+            tracemalloc.stop()
         print(f"{nombre:<16} {dt_ms:>12.2f} {pico_bytes / 1024:>15.2f} {metricas.cpu_utilization:>12.2f}")
     if proc_os is not None:
         rss_final_mb = proc_os.memory_info().rss / (1024 * 1024)

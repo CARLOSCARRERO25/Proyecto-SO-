@@ -1,6 +1,7 @@
 from __future__ import annotations
 import argparse
 import ast
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -37,6 +38,9 @@ def auditar_sintaxis_y_docstrings(archivos: list[Path]) -> tuple[list[str], list
                     avisos_docstring.append(f"{rel}:{nodo.lineno}: '{nodo.name}' sin docstring")
     return errores_sintaxis, avisos_docstring
 def ejecutar_black(aplicar_fix: bool) -> int:
+    if importlib.util.find_spec("black") is None:
+        print("[error] Black no está instalado. Instala con: pip install black")
+        return 2
     cmd = [sys.executable, "-m", "black", "--line-length", "88"]
     if not aplicar_fix:
         cmd.append("--check")
@@ -73,7 +77,7 @@ def main() -> int:
             print(f"  ... y {len(avisos_docstring) - 25} más.")
     else:
         print("[OK] Todos los módulos, clases y funciones públicas tienen docstring.")
-    print("\n=== Verificación Black (PEP 8) ===")
+    print("\n=== Verificación Black (PEP 8) ===", flush=True)
     codigo_black = ejecutar_black(aplicar_fix=args.fix)
     return 1 if (errores_sintaxis or codigo_black != 0) else 0
 if __name__ == "__main__":
