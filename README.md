@@ -62,7 +62,7 @@ python scripts/auditoria_pep8.py             # solo lectura; usar --fix solo con
 | `core/metrics.py`, `ui/results_display.py` | Implementados y probados. |
 | `core/scheduler.py`, `utils/*.py`, `main.py`, `docs/*` | Implementados por Luis Mora (KAN-9, KAN-19, KAN-22). |
 | `core/algorithms/*.py`, `core/process.py` (validación) | Parcial: `run()` y validación pendientes (Xian, KAN-7/10–14). |
-| `ui/interface.py`, `ui/gantt_chart.py` | Pendientes (Samuel KAN-16, Carlos KAN-17). |
+| `ui/interface.py`, `ui/gantt_chart.py` | interfaz implementada y probada por Samuel Mundaray (KAN-16), Pendientes ( Carlos KAN-17). |
 | `tests/` | Listos; en rojo mientras los algoritmos estén en stub. |
 
 > No se hacen commits ni pushes desde estos scripts. El control de versiones se gestiona manualmente siguiendo GitFlow.
