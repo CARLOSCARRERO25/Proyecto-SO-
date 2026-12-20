@@ -23,10 +23,11 @@ CONTRATO QUE TODO PLANIFICADOR DEBE CUMPLIR (lo verifican las pruebas de QA):
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+import copy
 from dataclasses import dataclass, field
 from typing import Optional
 
-from core.process import Process
+from core.process import Process, ProcessState
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,7 @@ class GanttSegment:
 
     @property
     def duration(self) -> int:
+        """Duración del segmento en unidades de tiempo."""
         return self.end - self.start
 
 
@@ -69,6 +71,41 @@ class BaseScheduler(ABC):
         """Ejecuta la simulación completa y devuelve el resultado."""
 
     def _prepare(self, processes: list[Process]) -> list[Process]:
-        """Valida la entrada (vacía / PIDs duplicados) y devuelve copias."""
-        # TODO (Xian, KAN-8)
-        raise NotImplementedError
+        """Valida la entrada (vacía / PIDs duplicados) y devuelve copias limpias."""
+        if not processes:
+            raise ValueError("La lista de procesos no puede estar vacía.")
+
+        seen_pids: set[str] = set()
+        for proc in processes:
+            if not isinstance(proc, Process):
+                raise TypeError(
+                    f"Se esperaba un objeto Process, se recibió {type(proc).__name__}."
+                )
+            if proc.pid in seen_pids:
+                raise ValueError(
+                    f"PID duplicado en la lista de procesos: {proc.pid!r}."
+                )
+            seen_pids.add(proc.pid)
+
+        copies = [copy.deepcopy(proc) for proc in processes]
+        for proc in copies:
+            proc.state = ProcessState.NUEVO
+            proc.remaining_time = proc.burst_time
+            proc.start_time = None
+            proc.finish_time = None
+        return copies
+
+    @staticmethod
+    def _append_gantt(
+        gantt: list[GanttSegment],
+        pid: Optional[str],
+        start: int,
+        end: int,
+    ) -> None:
+        """Agrega un segmento de Gantt fusionándolo si continúa el mismo PID."""
+        if end <= start:
+            return
+        if gantt and gantt[-1].pid == pid and gantt[-1].end == start:
+            gantt[-1] = GanttSegment(pid=pid, start=gantt[-1].start, end=end)
+        else:
+            gantt.append(GanttSegment(pid=pid, start=start, end=end))
