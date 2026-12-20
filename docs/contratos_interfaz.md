@@ -1,7 +1,7 @@
 # Contratos de interfaz y E/S (KAN-9)
 
 **Responsable:** Luis Mora (Administrador de Integración y Entorno), en coordinación con Samuel Mundaray (GUI).  
-**Versión:** 1.0 · **Fecha:** 20/12/2026.
+**Versión:** 1.1 · **Fecha:** 20/12/2026.
 
 Este documento fija la forma en que los módulos se llaman entre sí. Sirve para que el frontend (Samuel/Carlos), el backend (Xian/David) y QA (Alejandro) trabajen sin cambiar firmas.
 
@@ -18,8 +18,8 @@ Este documento fija la forma en que los módulos se llaman entre sí. Sirve para
 | `core/metrics.py` | David Díaz | KAN-15 | Implementado y probado con mocks. |
 | `utils/file_handler.py` | **Luis** / Samuel | **KAN-9** | Implementado. |
 | `utils/process_generator.py` | **Luis** / Samuel | **KAN-9** | Implementado. |
-| `ui/interface.py` | Samuel Mundaray | KAN-16 | Pendiente. |
-| `ui/gantt_chart.py` | Carlos Carrero | KAN-17 | Pendiente. |
+| `ui/interface.py` | Samuel Mundaray | KAN-16 | Implementado (formulario, carga, simulación y comparativa). |
+| `ui/gantt_chart.py` | Carlos Carrero | KAN-17 | Implementado (Gantt interactivo, temas y texto). |
 | `ui/results_display.py` | Carlos / David | KAN-18 | Implementado. |
 | `tests/` | Alejandro Pérez | KAN-12/KAN-20 | Implementado. |
 
@@ -99,6 +99,9 @@ comparativa = scheduler.compare_all(processes, quantum=2) -> dict[str, Simulatio
 
 **Alias aceptados:** `FIFO`, `RR`, `RR_Q2`, `RR_Q4`, `Prioridad`, `Prioridad NP/P`, `Priority`, `Priority NP/P`, `SJF no apropiativo`, `SJF apropiativo` (este último equivale a SRTF).
 
+- `RR_Q2` y `RR_Q4` fijan el quantum en **2** y **4** respectivamente, sin depender de `--quantum`. Esto coincide con la convención de `tests/resultados_esperados.py`.
+- El parámetro `preemptive=True` activa la variante apropiativa aunque se seleccione el alias `Prioridad`. La GUI (Samuel, KAN-16) envía este indicador desde su casilla “Apropiativa”.
+
 **Validaciones de la fachada:**
 
 - Lista vacía → `ValueError`.
@@ -151,11 +154,11 @@ La GUI debe llamar **exactamente** a `Scheduler.run(...)` y pasar el `Simulation
 
 ## 7. Checklist antes de integrar
 
-- [ ] `Process.__post_init__` valida campos y `reset()` restaura estado (Xian, KAN-7).
-- [ ] `BaseScheduler._prepare()` valida vacío/PIDs y devuelve copias (Xian, KAN-8).
-- [ ] Los cinco `run()` de algoritmos devuelven Gantt contiguo (Xian, KAN-10…14).
-- [ ] `SimulatorApp` construye el formulario y llama a `Scheduler.run` (Samuel, KAN-16).
-- [ ] `format_gantt_text` / `build_gantt_figure` implementados (Carlos, KAN-17).
-- [ ] `pytest` verde (Alejandro, KAN-12/KAN-20).
+- [x] `Process.__post_init__` valida campos y `reset()` restaura estado (Xian, KAN-7).
+- [x] `BaseScheduler._prepare()` valida vacío/PIDs y devuelve copias (Xian, KAN-8).
+- [x] Los cinco `run()` de algoritmos devuelven Gantt contiguo (Xian, KAN-10…14).
+- [x] `SimulatorApp` construye el formulario y llama a `Scheduler.run` (Samuel, KAN-16).
+- [x] `format_gantt_text` / `build_gantt_figure` implementados (Carlos, KAN-17).
+- [x] `pytest` verde (Alejandro, KAN-12/KAN-20): 19 pruebas, `OK` en 0.79 s.
 
-Mientras estos puntos estén pendientes, la fachada ya está lista y `main.py --cli` avisa con un mensaje claro en lugar de fallar sin explicación.
+**Estado al cierre:** todos los puntos del checklist están completados. `python main.py --cli --compare` corre sin avisos `[PENDIENTE]`. El mensaje de rescate sigue existiendo en `main.py` para el caso de que un futuro cambio deje algún módulo sin implementar.

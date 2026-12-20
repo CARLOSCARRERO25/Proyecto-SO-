@@ -106,20 +106,37 @@ class Scheduler:
         quantum: int = 2,
         preemptive: bool = False,
     ) -> BaseScheduler:
-        """Construye el planificador pedido con sus parámetros validados."""
+        """Construye el planificador pedido con sus parámetros validados.
+
+        Los alias ``RR_Q2`` y ``RR_Q4`` fijan el quantum en 2 y 4,
+        respectivamente, para coincidir con la convención usada por QA.
+        El indicador ``preemptive`` activa la variante apropiativa aunque se
+        haya seleccionado el alias ``Prioridad`` (equivalente a la variante no
+        apropiativa).
+        """
+        if not isinstance(preemptive, bool):
+            raise TypeError("preemptive debe ser un valor booleano.")
+
         canonico = self.normalize_name(algorithm)
+        clave = self._clave(algorithm)
 
         if canonico == "Round Robin":
+            if clave == "rrq2":
+                quantum = 2
+            elif clave == "rrq4":
+                quantum = 4
             if isinstance(quantum, bool) or not isinstance(quantum, int) or quantum <= 0:
                 raise ValueError("El quantum debe ser un entero positivo (> 0).")
             return self.ALGORITHMS[canonico](quantum=quantum)
 
         if canonico.startswith("Prioridad"):
-            if not isinstance(preemptive, bool):
-                raise TypeError("preemptive debe ser un valor booleano.")
-            return self.ALGORITHMS[canonico](
-                preemptive=canonico == "Prioridad (Apropiativa)"
+            es_apropiativa = canonico == "Prioridad (Apropiativa)" or preemptive
+            nombre = (
+                "Prioridad (Apropiativa)"
+                if es_apropiativa
+                else "Prioridad (No Apropiativa)"
             )
+            return self.ALGORITHMS[nombre](preemptive=es_apropiativa)
 
         return self.ALGORITHMS[canonico]()
 
