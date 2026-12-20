@@ -11,6 +11,7 @@ Entorno definido en el anteproyecto: **Windows 11**, **Python 3.10+**, **VS Code
 - `data/` — Conjuntos de prueba obligatorios (`conjunto1_basico.csv`, `conjunto2_variado.csv`, `conjunto3_personal.csv`).
 - `tests/` — Suite de QA determinista y pruebas de estrés (Alejandro Pérez).
 - `scripts/` — Perfilado `cProfile`/`psutil` y auditoría PEP 8 con Black.
+- `docs/` — Contratos de interfaz, manual técnico y manual de usuario (Luis Mora, KAN-22).
 
 ## Instalación rápida (PowerShell)
 
@@ -22,14 +23,46 @@ pip install -r requirements.txt
 
 ## Ejecución
 
+### Interfaz gráfica (KAN-16, en construcción)
+
 ```powershell
 python main.py
 ```
+
+### Modo consola de respaldo (KAN-19, disponible)
+
+```powershell
+python main.py --cli
+python main.py --cli --algorithm RR --quantum 3 --input data/conjunto2_variado.csv
+python main.py --cli --compare
+```
+
+Si un módulo ajeno sigue en stub, el programa muestra un aviso `[PENDIENTE]` con el KAN correspondiente en vez de un traceback.
 
 ## Pruebas y auditoría (QA)
 
 ```powershell
 pytest
+python -m unittest discover -s tests -t .   # alternativa sin pytest
 python scripts/profiling.py
-python scripts/auditoria_pep8.py
+python scripts/auditoria_pep8.py             # solo lectura; usar --fix solo con autorización
 ```
+
+## Documentación
+
+- [`docs/contratos_interfaz.md`](docs/contratos_interfaz.md) — firmas, formatos y reglas que debe respetar todo el equipo (KAN-9).
+- [`docs/manual_tecnico.md`](docs/manual_tecnico.md) — arquitectura, entorno, GitFlow, QA y estado por responsable (KAN-22).
+- [`docs/manual_usuario.md`](docs/manual_usuario.md) — paso a paso para cargar procesos, ejecutar y leer resultados (KAN-22).
+- Los manuales también se entregan en PDF dentro de `docs/`.
+
+## Estado actual (20/12/2026)
+
+| Módulo | Estado |
+| :-- | :-- |
+| `core/metrics.py`, `ui/results_display.py` | Implementados y probados. |
+| `core/scheduler.py`, `utils/*.py`, `main.py`, `docs/*` | Implementados por Luis Mora (KAN-9, KAN-19, KAN-22). |
+| `core/algorithms/*.py`, `core/process.py` (validación) | Parcial: `run()` y validación pendientes (Xian, KAN-7/10–14). |
+| `ui/interface.py`, `ui/gantt_chart.py` | Pendientes (Samuel KAN-16, Carlos KAN-17). |
+| `tests/` | Listos; en rojo mientras los algoritmos estén en stub. |
+
+> No se hacen commits ni pushes desde estos scripts. El control de versiones se gestiona manualmente siguiendo GitFlow.

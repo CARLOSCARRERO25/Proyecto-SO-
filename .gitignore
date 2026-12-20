@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# IDE y sistema operativo
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Logs y salidas temporales
+*.log
+*.tmp
